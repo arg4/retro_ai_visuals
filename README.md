@@ -1,3 +1,5 @@
+** NOTE: this is mostly vibe coded - use at ur own peril ** 
+
 # Memory Prisms AI Cooker (Modular Early AI Workflows)
 
 This project now ships multiple model modules, each wired into `app.py` via Flask blueprints:
