@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Memory Prisms AI Cooker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Syne:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <div class="bg-shape bg-shape-a"></div>
+    <div class="bg-shape bg-shape-b"></div>
+
+    <main class="container">
+      <header class="hero">
+        <p class="kicker">Early AI Image Lab</p>
+        <h1>Memory Prisms AI Cooker</h1>
+        <p>
+          Use modular retro image workflows for dream transforms, neural style transfer, and classic inpaint
+          overpainting.
+        </p>
+      </header>
+
+      <section class="panel mode-tabs" role="tablist" aria-label="Model modes">
+        <button type="button" class="tab-button active" data-model="dream" role="tab">Dream</button>
+        <button type="button" class="tab-button" data-model="style" role="tab">Style</button>
+        <button type="button" class="tab-button" data-model="fill" role="tab">Fill</button>
+        <button type="button" class="tab-button" data-model="seed" role="tab">Seed</button>
+        <button type="button" class="tab-button" data-model="translate" role="tab">Translate</button>
+      </section>
+
+      <section id="mode-dream" class="panel mode-panel">
+        <form id="dream-form">
+          <label>
+            Input image
+            <input type="file" name="image" accept="image/*" required />
+          </label>
+
+          <section class="preset-panel">
+            <label class="preset-toggle">
+              <input id="use-preset" type="checkbox" name="use_preset" />
+              Use intensity preset
+            </label>
+
+            <label>
+              Intensity <span id="preset-value">5</span>/10
+              <input id="preset-intensity" type="range" min="1" max="10" step="1" value="5" name="preset_intensity" />
+            </label>
+            <p id="preset-summary"></p>
+          </section>
+
+          <fieldset id="manual-controls" class="manual-controls">
+            <legend>Dream parameters</legend>
+            <div class="grid">
+              <label>
+                Layers (comma-separated)
+                <input type="text" name="layers" value="mixed3,mixed5" />
+              </label>
+
+              <label>
+                Layer coefficients
+                <input type="text" name="layer_coeffs" value="0.6,0.4" />
+              </label>
+
+              <label>
+                Steps per octave
+                <input type="number" name="steps_per_octave" min="1" value="100" />
+              </label>
+
+              <label>
+                Step size
+                <input type="number" name="step_size" min="0.0001" step="0.0001" value="0.01" />
+              </label>
+
+              <label>
+                Octaves
+                <input type="number" name="octaves" min="1" value="3" />
+              </label>
+
+              <label>
+                Octave scale
+                <input type="number" name="octave_scale" min="1.01" step="0.01" value="1.3" />
+              </label>
+
+              <label>
+                Max dimension
+                <input type="number" name="max_dim" min="128" step="64" value="512" />
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="actions">
+            <button type="submit">Generate Dream</button>
+            <button id="dream-cancel" type="button" class="secondary-button" hidden>Cancel</button>
+            <p id="dream-status" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </section>
+
+      <section id="mode-style" class="panel mode-panel" hidden>
+        <form id="style-form">
+          <div class="grid">
+            <label>
+              Content image
+              <input type="file" name="image" accept="image/*" required />
+            </label>
+            <label>
+              Style reference image
+              <input type="file" name="style_image" accept="image/*" required />
+            </label>
+          </div>
+
+          <fieldset class="manual-controls">
+            <legend>Style parameters</legend>
+            <div class="grid">
+              <label>
+                Steps
+                <input type="number" name="steps" min="10" value="220" />
+              </label>
+              <label>
+                Max dimension
+                <input type="number" name="max_dim" min="256" step="64" value="768" />
+              </label>
+              <label>
+                Style weight
+                <input type="number" name="style_weight" min="0.0001" step="0.0001" value="0.01" />
+              </label>
+              <label>
+                Content weight
+                <input type="number" name="content_weight" min="10" step="10" value="10000" />
+              </label>
+              <label>
+                TV weight
+                <input type="number" name="tv_weight" min="0.1" step="0.1" value="30" />
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="actions">
+            <button type="submit">Generate Style</button>
+            <button id="style-cancel" type="button" class="secondary-button" hidden>Cancel</button>
+            <p id="style-status" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </section>
+
+      <section id="mode-fill" class="panel mode-panel" hidden>
+        <form id="fill-form">
+          <div class="grid">
+            <label>
+              Source image
+              <input type="file" name="image" accept="image/*" required />
+            </label>
+            <label>
+              Mask image (white = fill zone)
+              <input type="file" name="mask" accept="image/*" required />
+            </label>
+          </div>
+
+          <fieldset class="manual-controls">
+            <legend>Fill parameters</legend>
+            <div class="grid">
+              <label>
+                Inpaint method
+                <select name="method">
+                  <option value="telea" selected>Telea</option>
+                  <option value="ns">Navier-Stokes</option>
+                </select>
+              </label>
+              <label>
+                Radius
+                <input type="number" name="radius" min="1" max="15" value="3" />
+              </label>
+              <label>
+                Passes
+                <input type="number" name="passes" min="1" max="8" value="2" />
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="actions">
+            <button type="submit">Run Fill</button>
+            <button id="fill-cancel" type="button" class="secondary-button" hidden>Cancel</button>
+            <p id="fill-status" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </section>
+
+      <section id="mode-seed" class="panel mode-panel" hidden>
+        <form id="seed-form">
+          <fieldset class="manual-controls">
+            <legend>Seed generator parameters</legend>
+            <div class="grid">
+              <label>
+                Width
+                <input type="number" name="width" min="128" max="2048" step="64" value="512" />
+              </label>
+              <label>
+                Height
+                <input type="number" name="height" min="128" max="2048" step="64" value="512" />
+              </label>
+              <label>
+                Seed
+                <input type="number" name="seed" value="42" />
+              </label>
+              <label>
+                Noise layers
+                <input type="number" name="layers" min="2" max="10" value="5" />
+              </label>
+              <label>
+                Saturation
+                <input type="number" name="saturation" min="0.5" max="2.5" step="0.1" value="1.2" />
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="actions">
+            <button type="submit">Generate Seed</button>
+            <button id="seed-cancel" type="button" class="secondary-button" hidden>Cancel</button>
+            <p id="seed-status" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </section>
+
+      <section id="mode-translate" class="panel mode-panel" hidden>
+        <form id="translate-form">
+          <div class="grid">
+            <label>
+              Source image
+              <input type="file" name="image" accept="image/*" required />
+            </label>
+            <label>
+              Reference image
+              <input type="file" name="reference" accept="image/*" required />
+            </label>
+          </div>
+
+          <fieldset class="manual-controls">
+            <legend>Translate parameters</legend>
+            <div class="grid">
+              <label>
+                Blend
+                <input type="number" name="blend" min="0" max="1" step="0.05" value="0.85" />
+              </label>
+              <label>
+                Smoothing
+                <input type="number" name="smooth" min="0" max="8" step="1" value="3" />
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="actions">
+            <button type="submit">Run Translate</button>
+            <button id="translate-cancel" type="button" class="secondary-button" hidden>Cancel</button>
+            <p id="translate-status" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </section>
+
+      <section id="output-panel" class="panel output-panel" hidden>
+        <h2>Output</h2>
+        <p id="output-status"></p>
+        <img id="result-image" alt="Model output preview" hidden />
+        <a id="download-link" download="output.png" hidden>Download image</a>
+      </section>
+    </main>
+
+    <script type="module" src="{{ url_for('static', filename='app.js') }}"></script>
+  </body>
+</html>
